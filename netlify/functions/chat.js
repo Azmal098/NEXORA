@@ -16,7 +16,7 @@ exports.handler = async (event) => {
       return {
         statusCode: 400,
         body: JSON.stringify({
-          error: "Please enter a message"
+          error: "Message is required"
         })
       };
     }
@@ -24,7 +24,7 @@ exports.handler = async (event) => {
     const apiKey = process.env.GEMINI_API_KEY;
 
     if (!apiKey) {
-      throw new Error("AI key is not configured");
+      throw new Error("Gemini API key is not configured");
     }
 
     const response = await fetch(
@@ -36,13 +36,8 @@ exports.handler = async (event) => {
           "x-goog-api-key": apiKey
         },
         body: JSON.stringify({
-          systemInstruction: {
-            parts: [{
-              text: "You are NEXORA Super AI. Help users with research, business, planning, problem solving and creativity. Reply in the language used by the user. Be practical, honest and clear."
-            }]
-          },
           contents: [{
-            parts: [{ text: message.slice(0, 12000) }]
+            parts: [{ text: message }]
           }]
         })
       }
@@ -52,9 +47,9 @@ exports.handler = async (event) => {
 
     if (!response.ok) {
       return {
-        statusCode: 502,
+        statusCode: response.status,
         body: JSON.stringify({
-          error: "AI service error"
+          error: data.error?.message || "Gemini API error"
         })
       };
     }
@@ -70,7 +65,7 @@ exports.handler = async (event) => {
     return {
       statusCode: 500,
       body: JSON.stringify({
-        error: "NEXORA AI is temporarily unavailable"
+        error: error.message
       })
     };
   }
